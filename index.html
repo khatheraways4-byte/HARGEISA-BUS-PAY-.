@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="so">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087a49">
+<title>HARGEISA BUS PAY</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--g:#087a49;--g2:#12a568;--red:#d93645;--bg:#f2f8f4;--ink:#183126}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,system-ui,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#05633b,#12a568);color:#fff;padding:22px 18px 28px;border-radius:0 0 24px 24px}
+.brand{font-size:21px;font-weight:900}.sub{font-size:12px;opacity:.9;margin-top:5px}
+main{max-width:600px;margin:auto;padding:16px}.card{background:#fff;border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 5px 20px #0a4e2b0d}
+h1{font-size:23px;margin:8px 0}h2{font-size:18px;margin:0 0 12px}.muted{color:#6a7c72;font-size:13px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;background:var(--g);color:white;padding:13px;font-weight:800;font-size:14px;width:100%;cursor:pointer}.btn.alt{background:#e7f4ec;color:var(--g)}.btn.dark{background:#253b30}
+.role{min-height:118px;text-align:left;padding:16px}.role b{display:block;font-size:17px;margin:8px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid #d8e5dc;border-radius:11px;margin:6px 0 12px;font-size:15px;background:#fff}
+label{font-size:13px;font-weight:bold}.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f0f7f2;border-radius:12px;padding:11px;text-align:center}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:#6a7c72}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.seat{border:0;border-radius:10px;padding:13px 2px;background:var(--red);color:white;font-weight:900}.seat.paid{background:var(--g2)}
+.note{background:#fff5d9;color:#72520a;padding:12px;border-radius:11px;font-size:12px;line-height:1.5}
+.qr{display:block;width:190px;height:190px;margin:12px auto;border:7px solid white;border-radius:10px}
+nav{display:flex;gap:8px;margin-bottom:12px}nav .btn{width:auto;flex:1}
+footer{text-align:center;color:#819087;font-size:11px;padding:16px}
+</style></head>
+<body>
+<header><div class="brand">🚌 HARGEISA BUS PAY</div><div class="sub">Lacagta kursigaaga si fudud u xaqiiji</div></header>
+<main>
+<section id="home" class="card">
+<h1>Ku soo dhawoow</h1><p class="muted">Dooro nooca akoonkaaga.</p>
+<div class="grid2">
+<button class="btn role" onclick="show('driverForm')">👨‍✈️<b>Darawal</b><span class="muted">Maamul baska iyo kuraasta</span></button>
+<button class="btn alt role" onclick="show('passenger')">📱<b>Rakaab</b><span class="muted">Scan garee QR-ka kursiga</span></button>
+</div></section>
+
+<section id="driverForm" class="card hidden">
+<nav><button class="btn alt" onclick="show('home')">← Dib u noqo</button></nav>
+<h2>Diiwaangelinta Darawalka</h2>
+<label>Magaca darawalka</label><input id="dName" placeholder="Magaca oo buuxa">
+<label>Telefoonka</label><input id="dPhone" placeholder="063xxxxxxx">
+<label>Taargada baska</label><input id="dBus" placeholder="Tusaale: HGA-1234">
+<button class="btn" onclick="enterDriver()">Fur dashboard-ka</button>
+</section>
+
+<section id="driver" class="hidden">
+<div class="card">
+<nav><button class="btn alt" onclick="show('home')">← Bogga hore</button><button class="btn dark" onclick="clearDemo()">Nadiifi tijaabada</button></nav>
+<h2 id="welcome">Dashboard-ka Darawalka</h2><p class="muted" id="busLine">35 kursi</p>
+<div class="stats"><div class="stat"><b id="paidN">0</b><span>La xaqiijiyay</span></div><div class="stat"><b id="unpaidN">35</b><span>Aan la bixin</span></div><div class="stat"><b id="moneyN">0</b><span>SlSh tijaabo</span></div></div>
+</div>
+<div class="card"><h2>Xaaladda 35-ka kursi</h2><p class="muted">Casaan = lama xaqiijin · Cagaar = tijaabo ahaan la xaqiijiyay</p><div class="seats" id="seatGrid"></div></div>
+<div class="card"><h2>QR Code kursiga</h2><label>Dooro kursiga</label><select id="qrSeat" onchange="drawQR()"></select><div id="qrBox"></div><p class="muted">QR-kan waa aqoonsi tijaabo ah oo kursiga u gaar ah.</p></div>
+<div class="card"><h2>Codsiyada lacag-bixinta</h2><p class="muted">Noocan tijaabada ah, darawalku wuxuu kursi ku xaqiijin karaa gacanta.</p><label>Kursiga</label><select id="approveSeat"></select><button class="btn" onclick="approveSeat()">Xaqiiji tijaabada kursigan</button></div>
+<div class="note">Tani ma aha xaqiijin ZAAD oo dhab ah. Darawalku waa inuu lacagta ZAAD si madax-bannaan u hubiyaa ka hor inta uusan kursi xaqiijin. Bluetooth iyo isku-xidhka laba telefoon weli kuma jiraan noocan.</div>
+</section>
+
+<section id="passenger" class="card hidden">
+<nav><button class="btn alt" onclick="show('home')">← Bogga hore</button></nav>
+<h2>Rakaab – Kursigaaga</h2><p class="muted">Dooro kursiga ama isticmaal kamarad QR haddii aad ku dartid scanner-ka nooca xiga.</p>
+<label>Lambarka kursiga</label><select id="pSeat"></select>
+<label>Lacagta</label><input value="2,000 SlSh" disabled>
+<label>Lambarka ZAAD ee darawalka</label><input id="zaadTo" placeholder="Geli lambarka uu darawalku ku siiyo">
+<div class="note">App-ku ma dirayo lacag. Rakaabku wuxuu ZAAD si toos ah ugu diraa lambarka darawalka; xaqiijinta rasmiga ah weli waa in la helo.</div>
+<button class="btn" style="margin-top:12px" onclick="passengerInfo()">Muujin tilmaamaha bixinta</button>
+<div id="pResult" class="muted" style="margin-top:12px"></div>
+</section>
+<footer>HARGEISA BUS PAY · Prototype offline ah</footer>
+</main>
+<script>
+const KEY='hbp-offline-prototype';let data=JSON.parse(localStorage.getItem(KEY)||'null')||{paid:[],name:'',phone:'',bus:''};
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function show(id){['home','driverForm','driver','passenger'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='driver')render()}
+function enterDriver(){data.name=document.getElementById('dName').value.trim()||'Darawal';data.phone=document.getElementById('dPhone').value.trim();data.bus=document.getElementById('dBus').value.trim()||'Bas aan la magacaabin';save();show('driver')}
+function fillSelect(id){let s=document.getElementById(id);s.innerHTML='';for(let i=1;i<=35;i++){let o=document.createElement('option');o.value=i;o.textContent='Kursiga '+i;s.appendChild(o)}}
+function render(){document.getElementById('welcome').textContent='Salaan, '+data.name;document.getElementById('busLine').textContent=data.bus+' · 35 kursi';document.getElementById('paidN').textContent=data.paid.length;document.getElementById('unpaidN').textContent=35-data.paid.length;document.getElementById('moneyN').textContent=(data.paid.length*2000).toLocaleString();let g=document.getElementById('seatGrid');g.innerHTML='';for(let i=1;i<=35;i++){let b=document.createElement('button');b.className='seat'+(data.paid.includes(i)?' paid':'');b.textContent=i;b.onclick=()=>{document.getElementById('qrSeat').value=i;drawQR()};g.appendChild(b)}['qrSeat','approveSeat','pSeat'].forEach(fillSelect);drawQR()}
+function drawQR(){let n=Number(document.getElementById('qrSeat').value||1);let val='HBP|'+(data.bus||'BUS')+'|SEAT|'+n;document.getElementById('qrBox').innerHTML='<img class="qr" alt="QR kursiga" src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data='+encodeURIComponent(val)+'"><div style="text-align:center;font-weight:bold">Kursiga '+n+'</div>'}
+function approveSeat(){let n=Number(document.getElementById('approveSeat').value);if(!data.paid.includes(n))data.paid.push(n);save();render()}
+function clearDemo(){if(confirm('Ma tirtirtaa diiwaanka tijaabada?')){data.paid=[];save();render()}}
+function passengerInfo(){let n=document.getElementById('pSeat').value;let to=document.getElementById('zaadTo').value.trim();document.getElementById('pResult').textContent='Fadlan ZAAD ugu dir 2,000 SlSh lambarka '+(to||'darawalka')+'. Kadib darawalka ha xaqiijiyo inuu lacagta helay. Kursiga: '+n+'.'}
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
